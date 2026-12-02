@@ -1310,3 +1310,19 @@ left and suggests analysing a selected section. Speed comes from the GPU demo, n
 **Explain it:** *"Skipping chunks with a small classifier first would save about a quarter of the time but drop 1
 in 20 correct flags, because the chunks it can skip safely are already the fast ones. I measured it from saved
 predictions and didn't build it."*
+
+## D48 — Pipeline edge-case tests (2026-12-02)
+
+**Context.** `locate`, `aggregate` and the grade rule (D20, D41) are shared by the CLI, server and extension, but
+tests covered only the happy path.
+
+**Decision.** Add tests for empty/blank quotes, regex characters in quotes, flags without spans, touching
+(non-overlapping) spans, an empty flag list, and inclusive grade cut-points. No source change.
+
+**Alternatives.** Changing `aggregate` to merge touching spans (rejected: adjacent clauses are distinct issues);
+testing through the full model (rejected: needs a GGUF, not CI-friendly).
+
+**Consequences.** Behaviour of these helpers is now pinned, so later refactors of the pipeline can't silently change it.
+
+**Explain it:** *"I pinned down the edge cases of the small helpers that turn model output into flags and a grade,
+so changing them later can't quietly break the results."*
