@@ -1326,3 +1326,20 @@ testing through the full model (rejected: needs a GGUF, not CI-friendly).
 
 **Explain it:** *"I pinned down the edge cases of the small helpers that turn model output into flags and a grade,
 so changing them later can't quietly break the results."*
+
+## D49 — Hard-split no longer drops a character (2026-12-16)
+
+**Context.** `split_sentences` splits over-long sentences at a space; if none exists (a long URL, hash or
+unbroken run) it cuts at `max_chars`. After either cut it advanced `s = cut + 1`, assuming the cut char was a
+space. On a hard cut that skipped a real character, so spans no longer covered the text (and quote offsets near it drifted by one).
+
+**Decision.** Skip the extra character only when the cut was at a space; otherwise resume at `cut`. Added tests
+for empty text, a single short chunk, unbroken-token splitting (no characters lost) and a quote spanning sentences.
+
+**Alternatives.** Leave it (rejected: silent data loss, rare but real in ToS URLs); always cut at a space by
+widening the window (rejected: can exceed the chunk size budget). Per D25, chunk.py is shared with training;
+the change affects only text containing a >800-char run with no spaces, so existing processed data is effectively unaffected.
+
+**Consequences.** Sentence spans are now contiguous/lossless for hard cuts.
+
+**Explain it:** *"When a sentence has no space to split at, I cut it at the size limit; I fixed an off-by-one that threw away the character at the cut."*

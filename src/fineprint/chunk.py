@@ -28,9 +28,10 @@ def split_sentences(text: str, max_chars: int) -> list[tuple[int, int]]:
     for s, e in spans:
         while e - s > max_chars:
             cut = text.rfind(" ", s, s + max_chars)
-            cut = cut if cut > s else s + max_chars
+            at_space = cut > s
+            cut = cut if at_space else s + max_chars
             out.append((s, cut))
-            s = cut + 1
+            s = cut + 1 if at_space else cut  # skip the space only if we cut at one
         if e > s:
             out.append((s, e))
     return out

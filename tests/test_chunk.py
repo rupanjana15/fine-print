@@ -31,3 +31,26 @@ def test_window_contains_quote_and_varies():
     for s, e in windows:
         assert s <= start and e >= start + len(q) and e - s <= 400
     assert len(windows) > 1  # quote position inside the window is randomised
+
+
+def test_empty_and_blank_text():
+    assert split_sentences("", max_chars=800) == []
+    assert chunk_text("") == []
+
+
+def test_short_text_is_a_single_chunk():
+    text = "We may change these terms."
+    assert chunk_text(text) == [(0, len(text))]
+
+
+def test_unbroken_token_is_hard_split():
+    # no spaces to cut at: falls back to a hard cut at max_chars, with nothing dropped
+    spans = split_sentences("x" * 2000, max_chars=800)
+    assert all(e - s <= 800 for s, e in spans)
+    assert sum(e - s for s, e in spans) == 2000
+
+
+def test_window_covers_quote_spanning_sentences():
+    a, b = TEXT.index("Sentence number 10 "), TEXT.index("Sentence number 12 ")
+    s, e = window_around(TEXT, a, b, 100, random.Random(1))
+    assert s <= a and e >= b
