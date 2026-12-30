@@ -1343,3 +1343,19 @@ the change affects only text containing a >800-char run with no spaces, so exist
 **Consequences.** Sentence spans are now contiguous/lossless for hard cuts.
 
 **Explain it:** *"When a sentence has no space to split at, I cut it at the size limit; I fixed an off-by-one that threw away the character at the cut."*
+
+## D50 — Tests for the keyword baseline (2026-12-30)
+
+**Context.** The B0 keyword baseline (D33) is the "is this trivially solvable?" reference row, but nothing tested
+it. A taxonomy change that added or renamed a category would only fail at run time, inside `main()`'s assert.
+
+**Decision.** Add `tests/test_keywords_baseline.py`: patterns cover exactly the taxonomy categories; `predict`
+flags the first matching sentence per category, quotes it verbatim, uses the given majority severity (else
+`neutral`) and the taxonomy description as explanation; text with no match gives no flags. No source change.
+
+**Alternatives.** Testing the full `main()` run (rejected: needs processed train data and writes prediction files,
+not CI-friendly); asserting individual regexes (rejected: they are hand-written heuristics and would make every tweak a test change).
+
+**Consequences.** Taxonomy/baseline drift is caught by `pytest` instead of during an eval run.
+
+**Explain it:** *"The regex baseline is my sanity reference, so I added tests that it stays in sync with the label set and flags the right sentence."*
